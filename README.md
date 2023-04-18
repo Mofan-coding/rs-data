@@ -16,4 +16,5 @@ The code repo to download, create, and analyze remote sensing imagery datasets
 | Sydney caption| RGB| 500 | 7| 613| 0.5m |
 | UCM caption| RGB| 256 |21 |2100 | 0.3m | 
 | LEVIR-CC| RGB| 512 | |10077 ||
+| AID | RGB| 600| 30 | 10000| 3m| 
 
