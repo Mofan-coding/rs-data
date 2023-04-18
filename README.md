@@ -18,5 +18,6 @@ The code repo to download, create, and analyze remote sensing imagery datasets
 | LEVIR-CC| RGB| 512 | |10077 ||
 | AID | RGB| 600| 30 | 10000| 3m| 
 
-[] Add sentences instead of just labels as captions such as 'an example of' 
+[ ] Add sentences instead of just labels as captions such as 'an example of' 
+[ ] Benchmarking only the classficiation accuracy i.e. labels and not captions
 
