@@ -204,7 +204,7 @@ def determine_zoom_in_out(tags):
     """
     Determine zoom_in_only and zoom_out_only based on tags
     """
-    for k, v in tags:
+    for k, v in tags.items():
         if v == 'pole':
             return True, False # zoom_in_only, zoom_out_only
         if v in ['island', 'islet']:

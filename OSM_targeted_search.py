@@ -22,9 +22,9 @@ from utils import *
 count_cutoff = 10000
 max_try = 100000000
 result_save_path = '/home/ubuntu/projects/data/wild/checkpoint/targeted_search_20230511' # save ckpt & corpus
-part = '4'
+part = '2'
 load_old_ckpt = True
-start_i = 601
+start_i = 0
 
 earliest_year = 2014 # earliest year of images to consider
 lat_ori, lon_ori = 90, -180
@@ -327,7 +327,7 @@ def collect_visible_objects(k, v, required_resolution, relations, ways, nodes, c
         if 'location' in node.tags and node.tags['location'] == 'underground': # underground objects are invisible
             continue
         n = EfficientNode(node)
-        visibility = is_visible(n.coord, resolution_info, availability_map_dict, 
+        visibility, c = is_visible(n.coord, resolution_info, availability_map_dict, 
                                 required_resolution=required_resolution,
                                 dist_func=great_circle)
             
@@ -392,7 +392,7 @@ if __name__ == "__main__":
     
     ####### This determine the task!!! #######
     tags_to_explore = []
-    for i in df_target[(df_target['count_all'] >= 10) & (df_target['count_all'] < 20)].index:
+    for i in df_target[(df_target['count_all'] >= 100) & (df_target['count_all'] < 2e6)].index:
         k = df_target.loc[i, 'key']
         v = df_target.loc[i, 'value']
         if status_dict[(k, v)] > 0:
@@ -411,12 +411,17 @@ if __name__ == "__main__":
     api = overpy.Overpass()
     error_set = set()
     
+#     tags_to_explore = [tag for tag in ckpt if status_dict[tag] > 0 and targeted_tag_dict[tag][0] >= count_cutoff]
+#     print('Total number of tags to explore (Actual):', len(tags_to_explore))
     progress_bar = tqdm(range(start_i, len(tags_to_explore)))
-    for i in progress_bar:
-        k, v = tags_to_explore[i]
+    for j in progress_bar:
+        k, v = tags_to_explore[j]
         total_count, _, required_resolution = targeted_tag_dict[(k, v)]
         remaining_amount = status_dict[(k, v)]
+        if remaining_amount <= 0:
+            continue
         if total_count < count_cutoff: # total object count is not huge, so search the whole world
+            continue
             success = True
             try:
                 relations, ways, nodes = targeted_search(selected_tags=[{k: v}], search_whole_world=True)
@@ -463,8 +468,8 @@ if __name__ == "__main__":
         progress_bar.refresh()
         
         # save results periodically
-        if i > 0 and i % 200 == 0:
-            print('Step:', i, '# objects covered:', len(corpus), '# tags covered:', len(ckpt))
+        if j > 0 and j % 200 == 0:
+            print('Step:', j, '# objects covered:', len(corpus), '# tags covered:', len(ckpt))
             with open(join(result_save_path, 'ckpt' + part + '.pickle'), 'wb') as f:
                 pickle.dump(ckpt, f)
             with open(join(result_save_path, 'corpus' + part + '.pickle'), 'wb') as f:

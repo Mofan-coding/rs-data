@@ -25,11 +25,12 @@ ee.Initialize()
 print('Google Earth Engine initialized.')
 
 #################### configurations ####################
-num_workers = 20
-download_task_fpath = '/home/ubuntu/projects/data/wild/checkpoint/task_files/downloading_task_20230509.pickle'
-img_save_dir = '/home/ubuntu/projects/data/wild/dataset/images1'
-meta_save_dir = '/home/ubuntu/projects/data/wild/dataset/meta1'
+num_workers = 30
+download_task_fpath = '/home/ubuntu/projects/data/wild/checkpoint/task_files/downloading_task_20230516_p1.pickle'
+img_save_dir = '/home/ubuntu/projects/data/wild/dataset/images2'
+meta_save_dir = '/home/ubuntu/projects/data/wild/dataset/meta2'
 random_bbox_prob = 0.8 # use random bbox with a probability random_bbox_prob.
+random_bbox_prob_lowres = 0.55 # specific prob for low-res sources (Sentinel, Landsat)
 img_format = '.jpg' # dot must be included!
 assert img_format[0] == '.'
 
@@ -94,8 +95,8 @@ cname2weight = {
     'SKYSAT/GEN-A/PUBLIC/ORTHO/RGB': 8.,
     'SKYSAT/GEN-A/PUBLIC/ORTHO/MULTISPECTRAL': 4.,
     'COPERNICUS/S2_SR_HARMONIZED': 2.,
-    'LANDSAT/LC08/C02/T1_TOA': 0.5,
-    'LANDSAT/LC09/C02/T1_TOA': 0.5,
+    'LANDSAT/LC08/C02/T1_TOA': 0.8,
+    'LANDSAT/LC09/C02/T1_TOA': 0.2,
     'JAXA/ALOS/AVNIR-2/ORI': 2.,
 }
 year2weight = {}
@@ -381,13 +382,42 @@ def is_downloaded(oid, available_collection_years, meta_save_dir):
     return False
 
 
+def determine_coords(obj):
+    """
+    For a way, return the (lat, lon) at the middle point.
+    For an area, return its bbox.
+    For a node, return its (lat, lon).
+    """
+    if type(obj) == EfficientWay:
+        selected_idx = len(obj) // 2
+        lat = obj.lat_list[selected_idx]
+        lon = obj.lon_list[selected_idx]
+        return (lat, lon)
+    elif type(obj) == EfficientArea:
+        return (min(obj.lon_list), min(obj.lat_list),  max(obj.lon_list), max(obj.lat_list))
+    elif type(obj) == EfficientNode:
+        return obj.coord
+    raise ValueError("Illegal input type!")
+
+
 def download_image_from_coords(tup):
     if now_quit == True:
         return "!!QUIT!!"
-    oid, info = tup
-    coords, available_collection_years, tags = info
-    zoom_in_only, zoom_out_only = determine_zoom_in_out(tags)
-    if random.random() < random_bbox_prob:
+    oid, obj, available_collection_years = tup
+    coords = determine_coords(obj) # len(coords)==2 for Way and Node, len(coords)==4 for Area
+    zoom_in_only, zoom_out_only = determine_zoom_in_out(obj.tags)
+    lowres_only = True
+    for c in available_collection_years:
+        if c not in ["COPERNICUS/S2_SR_HARMONIZED", "LANDSAT/LC08/C02/T1_TOA", "LANDSAT/LC09/C02/T1_TOA"]:
+            lowres_only = False
+            break
+    
+    if lowres_only:
+        p = random_bbox_prob_lowres
+    else:
+        p = random_bbox_prob
+    
+    if random.random() < p:
         img, acquisition_time, meta, _ = get_image_from_coords(coords, available_collection_years, 
                                                                random_bbox_generator, 
                                                                zoom_in_only=zoom_in_only, 
@@ -401,7 +431,7 @@ def download_image_from_coords(tup):
                                                                try_once=False)
     if img is not None:
         c, year, bbox = meta
-        meta_info = {"bbox": bbox, "time": acquisition_time}
+        meta_info = {"bbox": bbox, "time": acquisition_time, "center": obj}
         fname = oid + '_' + cname2src[c] + '_' + year2str[year]
         imageio.imwrite(join(img_save_dir, fname + img_format), img)
         with open(join(meta_save_dir, fname + '.pickle'), 'wb') as f:
@@ -415,49 +445,49 @@ def download_image_from_coords(tup):
             
 
 #################### program start ####################
-print('Program now starts ...')
-
-with open(download_task_fpath, 'rb') as f:
-    task_list = pickle.load(f)
-print("Total # objects to be downloaded:", len(task_list))
-
-task_list_remaining = []
-for oid, info in tqdm(task_list):
-    _, available_collection_years, _ = info
-    downloaded = is_downloaded(oid, available_collection_years, meta_save_dir)
-    if not downloaded:
-        task_list_remaining.append((oid, info))
-
-print("# remaining objects to be downloaded:", len(task_list_remaining))
-print("# workers:", num_workers)
-
-
-# executor_cls = ProcessPoolExecutor
-executor_cls = ThreadPoolExecutor
-
-# Download images and handle keyboard interrupts
-now_quit = False
-try:
-    with executor_cls(max_workers=num_workers) as executor:
-        futures = {executor.submit(download_image_from_coords, tup): tup for tup in task_list_remaining}
-        # Wrap the as_completed iterator with tqdm for progress bar
-        progress_bar = tqdm(as_completed(futures), total=len(task_list_remaining), unit="objects")
-        
-        for future in progress_bar:
-            oid = futures[future][0]
-            try:
-                result = future.result()
-#                 print(f"Got {result}")
-                progress_bar.set_description(f"Got {result}")
-#                 progress_bar.refresh()
-            except Exception as e:
-                print(f"Failed to download {oid} due to {e}")
-            finally:
-                progress_bar.refresh()
-except KeyboardInterrupt:
-    print("Keyboard interrupt detected, shutting down workers...")
-#     executor.shutdown(wait=False)
-    now_quit = True
-    print("Workers terminated")
+if __name__ == "__main__":
     
-print("All done.")
+    print('Program now starts ...')
+    with open(download_task_fpath, 'rb') as f:
+        task_list = pickle.load(f)
+    print("Total # objects to be downloaded:", len(task_list))
+
+    task_list_remaining = []
+    for oid, obj, available_collection_years in tqdm(task_list):
+        downloaded = is_downloaded(oid, available_collection_years, meta_save_dir)
+        if not downloaded:
+            task_list_remaining.append((oid, obj, available_collection_years))
+
+    print("# remaining objects to be downloaded:", len(task_list_remaining))
+    print("# workers:", num_workers)
+
+
+    # executor_cls = ProcessPoolExecutor
+    executor_cls = ThreadPoolExecutor
+
+    # Download images and handle keyboard interrupts
+    now_quit = False
+    try:
+        with executor_cls(max_workers=num_workers) as executor:
+            futures = {executor.submit(download_image_from_coords, tup): tup for tup in task_list_remaining}
+            # Wrap the as_completed iterator with tqdm for progress bar
+            progress_bar = tqdm(as_completed(futures), total=len(task_list_remaining), unit="objects")
+
+            for future in progress_bar:
+                oid = futures[future][0]
+                try:
+                    result = future.result()
+    #                 print(f"Got {result}")
+                    progress_bar.set_description(f"Got {result}")
+    #                 progress_bar.refresh()
+                except Exception as e:
+                    print(f"Failed to download {oid} due to {e}")
+                finally:
+                    progress_bar.refresh()
+    except KeyboardInterrupt:
+        print("Keyboard interrupt detected, shutting down workers...")
+    #     executor.shutdown(wait=False)
+        now_quit = True
+        print("Workers terminated")
+
+    print("All done.")
