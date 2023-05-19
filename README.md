@@ -18,7 +18,16 @@ The code repo to download, create, and analyze remote sensing imagery datasets
 | LEVIR-CC| RGB| 512 | |10077 ||
 | AID | RGB| 600| 30 | 10000| 3m| 
 
-## To-Dos
-- [ ] Add sentences instead of just labels as captions such as 'an example of' 
-- [ ] Benchmarking only the classficiation accuracy i.e. labels and not captions
-
+## Cleaning datasets
+- [x] UC Merced
+- [ ] fMoW
+- [x] Million AID
+- [x] NWPU
+- [x] Patternnet
+- [ ] RSI-CB256
+- [x] Eurosat
+- [x] RSICD
+- [ ] Sydney caption
+- [ ] UCM caption
+- [ ] LEVIR-CC
+- [x] AID
