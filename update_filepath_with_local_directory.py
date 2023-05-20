@@ -6,9 +6,9 @@ from os.path import join
 """
 Example:
 python update_filepath_with_local_directory.py --old-dir /home/ubuntu/projects/data/wild/dataset \
---old-dir /home/ramr/data/osm \
---old-csv-path /home/ubuntu/projects/data/wild/data_csv/OSM_20230512_170K_CaptionV1_NoNo.csv \
---new-csv-path /home/ubuntu/projects/data/wild/data_csv/OSM_20230512_170K_CaptionV1_NoNo_new.csv \
+--new-dir /home/ramr/data/osm \
+--old-csv-path /home/ubuntu/projects/data/wild/data_csv/OSM_20230519_1M_CaptionV2_NoNo.csv \
+--new-csv-path /home/ubuntu/projects/data/wild/data_csv/OSM_20230519_1M_CaptionV2_NoNo_new.csv \
 --col-name filepath
 """
 
