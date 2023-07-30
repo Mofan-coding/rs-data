@@ -7,9 +7,29 @@ from tqdm import tqdm
 from os.path import join, exists
 import overpy
 import ee
+import signal
+
+
+def timeout(seconds, error_message='Function call timed out'):
+    def decorator(func):
+        def _handle_timeout(signum, frame):
+            raise TimeoutError(error_message)
+
+        def wrapper(*args, **kwargs):
+            signal.signal(signal.SIGALRM, _handle_timeout)
+            signal.alarm(seconds)
+            try:
+                result = func(*args, **kwargs)
+            finally:
+                signal.alarm(0)
+            return result
+
+        return wrapper
+    return decorator
 
 
 ### For OpenStreetMap (overpy)
+@timeout(70)
 def get_relation_way_node(api, bbox, selected_tags=None, print_query=False):
     query = """\n(\n"""
     for object_type in ["""  relation({bbox})""", """  way({bbox})""", """  node({bbox})"""]:

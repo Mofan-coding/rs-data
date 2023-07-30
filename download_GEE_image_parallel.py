@@ -26,9 +26,9 @@ print('Google Earth Engine initialized.')
 
 #################### configurations ####################
 num_workers = 30
-download_task_fpath = '/home/ubuntu/projects/data/wild/checkpoint/task_files/downloading_task_20230516_p1.pickle'
-img_save_dir = '/home/ubuntu/projects/data/wild/dataset/images2'
-meta_save_dir = '/home/ubuntu/projects/data/wild/dataset/meta2'
+download_task_fpath = '/home/ubuntu/projects/data/wild/checkpoint/task_files/downloading_task_20230528.pickle'
+img_save_dir = '/home/ubuntu/projects/data/wild/dataset/images_val_2'
+meta_save_dir = '/home/ubuntu/projects/data/wild/dataset/meta_val_2'
 random_bbox_prob = 0.8 # use random bbox with a probability random_bbox_prob.
 random_bbox_prob_lowres = 0.55 # specific prob for low-res sources (Sentinel, Landsat)
 img_format = '.jpg' # dot must be included!

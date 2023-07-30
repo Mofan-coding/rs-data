@@ -421,7 +421,7 @@ if __name__ == "__main__":
         if remaining_amount <= 0:
             continue
         if total_count < count_cutoff: # total object count is not huge, so search the whole world
-            continue
+#             continue
             success = True
             try:
                 relations, ways, nodes = targeted_search(selected_tags=[{k: v}], search_whole_world=True)
@@ -435,7 +435,7 @@ if __name__ == "__main__":
                 success = False
             except OverpassBadRequest as re:
                 print('OverpassBadRequest:', (k, v), re, 'Skip filtering step')
-                continue
+                success = False
             if success:
                 collect_visible_objects(k, v, required_resolution, relations, ways, nodes, corpus, ckpt)
                 progress_bar.set_description(f"{(k, v)}, Got: {len(ckpt[(k, v)])}, Left: {remaining_amount - len(ckpt[(k, v)])}")
