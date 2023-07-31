@@ -21,10 +21,13 @@ from utils import *
 # configs
 count_cutoff = 10000
 max_try = 100000000
-result_save_path = '/home/ubuntu/projects/data/wild/checkpoint/targeted_search_20230511' # save ckpt & corpus
-part = '2'
+result_save_path = '/home/ubuntu/projects/data/wild/checkpoint/targeted_search_20230730' # save ckpt & corpus
+total_partitions = 4
+part = '_7'
+part_id = int(part.strip('_')) - 4
 load_old_ckpt = True
 start_i = 0
+print(part, part_id, start_i)
 
 earliest_year = 2014 # earliest year of images to consider
 lat_ori, lon_ori = 90, -180
@@ -226,7 +229,7 @@ def timeout(seconds, error_message='Function call timed out'):
     return decorator
 
 
-@timeout(70)
+@timeout(100)
 def targeted_search(selected_tags, search_whole_world=False, grid_point=None):
     if search_whole_world == True or grid_point is None:
         grid_bbox = (-90, -180, 90, 180)
@@ -338,15 +341,19 @@ def collect_visible_objects(k, v, required_resolution, relations, ways, nodes, c
                 
 
 if __name__ == "__main__":
-    augment_rate = 1.4 # if the count of objects per tag surpass augment_rate * target numbers, then stop populating
+#     augment_rate = 1.4 # if the count of objects per tag surpass augment_rate * target numbers, then stop populating
     df_target = pd.read_csv('results/proposed_tags_to_download_20230422_resolution_predicted_filtered.csv')
     df_target = df_target.sort_values(['count_all', 'key', 'value'])
     df_target = df_target.reset_index(drop=True)
     
-    # objects that are already covered
-    with open('/home/ubuntu/projects/data/wild/checkpoint/task_files/downloading_task_20230509.pickle', 'rb') as f:
-        task_list = pickle.load(f)
-    downloaded_obj_set = set([x[0] for x in task_list])
+#     # objects that are already covered
+#     with open('/home/ubuntu/projects/data/wild/checkpoint/task_files/downloading_task_20230509.pickle', 'rb') as f:
+#         task_list = pickle.load(f)
+#     downloaded_obj_set = set([x[0] for x in task_list])
+    # objects used in the training and validation sets
+    with open('/home/ubuntu/projects/data/wild/dataset/covered_obj_id_for_2_3_val_val2.pickle', 'rb') as f:
+        downloaded_obj_set = pickle.load(f)
+    print('# objects used in the training and validation sets:', len(downloaded_obj_set))
 
     targeted_tag_dict = dict()
     for i in df_target.index:
@@ -373,32 +380,38 @@ if __name__ == "__main__":
         ckpt = dict() # tag -> a set of obj.id
         print('Initialized new checkpoint.')
         
-    # initialize state dict
-    status_dict = {}
-    for i in tqdm(df_target.index):
-        k = df_target.loc[i, 'key']
-        v = df_target.loc[i, 'value']
-        count_all = df_target.loc[i, 'count_all']
-        target_num = df_target.loc[i, 'target_num']
-        status_dict[(k, v)] = round(min(count_all, augment_rate * target_num))
-        
-    # reduce the remaining amount in status_dict
-    tag_dict = {}
-    for oid, info in tqdm(task_list):
-        _, _, tags = info
-        tag_dict[oid] = info
-        for tag in tags:
-            status_dict[tag] -= 1
+#     # initialize state dict
+#     status_dict = {}
+#     for i in tqdm(df_target.index):
+#         k = df_target.loc[i, 'key']
+#         v = df_target.loc[i, 'value']
+#         count_all = df_target.loc[i, 'count_all']
+#         target_num = df_target.loc[i, 'target_num']
+#         status_dict[(k, v)] = round(min(count_all, augment_rate * target_num))
+    
+#     # reduce the remaining amount in status_dict
+#     tag_dict = {}
+#     for oid, info in tqdm(task_list):
+#         _, _, tags = info
+#         tag_dict[oid] = info
+#         for tag in tags:
+#             status_dict[tag] -= 1
+
+    with open(join(result_save_path, 'init_status_dict.pickle'), 'rb') as f:
+        status_dict = pickle.load(f)
     
     ####### This determine the task!!! #######
     tags_to_explore = []
-    for i in df_target[(df_target['count_all'] >= 100) & (df_target['count_all'] < 2e6)].index:
+#     for i in df_target[(df_target['count_all'] >= 100) & (df_target['count_all'] < 2e6)].index:
+    for i in df_target[(df_target['count_all'] >= 10) & (df_target['count_all'] < 100)].index:
         k = df_target.loc[i, 'key']
         v = df_target.loc[i, 'value']
-        if status_dict[(k, v)] > 0:
+        if (k, v) in status_dict and status_dict[(k, v)] > 0:
             tags_to_explore.append((k, v))
     random.seed(27)
     random.shuffle(tags_to_explore)
+    # partition
+    tags_to_explore = tags_to_explore[part_id * len(tags_to_explore) // total_partitions: (part_id+1) * len(tags_to_explore) // total_partitions]
     print('Total number of tags to explore:', len(tags_to_explore))
     ##########################################
     
@@ -408,7 +421,8 @@ if __name__ == "__main__":
         if (k, v) in ckpt:
             status_dict[(k, v)] = status_dict[(k, v)] - len(ckpt[(k, v)])
             
-    api = overpy.Overpass()
+#     api = overpy.Overpass()
+    api = overpy.Overpass(url='https://maps.mail.ru/osm/tools/overpass/api/interpreter')
     error_set = set()
     
 #     tags_to_explore = [tag for tag in ckpt if status_dict[tag] > 0 and targeted_tag_dict[tag][0] >= count_cutoff]

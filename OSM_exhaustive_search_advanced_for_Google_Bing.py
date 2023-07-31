@@ -23,7 +23,7 @@ from overpy.exception import OverpassRuntimeError, OverpassBadRequest, OverpassU
 
 from utils import *
 
-start_i = 24001
+start_i = 12501
 total_segments = 4
 part = '_20'
 remainder = 3
