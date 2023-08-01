@@ -23,14 +23,17 @@ from overpy.exception import OverpassRuntimeError
 from utils import *
 
 start_i = 0
-part = '_1'
+total_segments = 8
+part = '_4'
+remainder = 3
+assert (int(part.strip('_')) - 1) % total_segments == remainder
 skipped_indices = set([])
-subset_start, subset_end = None, None # not inclusive
-grid_points_file_path = 'results/sampling/pop_based_sampling_xy_20230729_p1.pickle'
-final_result_save_path = '/home/ubuntu/projects/data/wild/checkpoint/exhaustive_search_20230729' # save ckpt & corpus
+subset_start, subset_end = 0, 160000 # not inclusive
+grid_points_file_path = 'results/sampling/grid_points_involved_in_targeted_search_20230731_full.pickle'
+final_result_save_path = '/home/ubuntu/projects/data/wild/checkpoint/exhaustive_search_20230731' # save ckpt & corpus
 load_old_ckpt = True
 intermediate_result_save_path = None # if specified, save pre-fitering results (which are very big)
-print(part, subset_start, subset_end)
+print(part, subset_start, subset_end, total_segments, part, remainder)
 
 earliest_year = 2014 # earliest year of images to consider
 lat_ori, lon_ori = 90, -180
@@ -245,6 +248,10 @@ if __name__ == "__main__":
     if subset_start is not None and subset_end is not None:
         sampled_xy = sampled_xy[subset_start: subset_end]
         print('Subsetting. Subset size:', len(sampled_xy))
+        
+    if total_segments is not None and total_segments > 1:
+        sampled_xy = [grid for i, grid in enumerate(sampled_xy) if i % total_segments == remainder]
+        print('Segmenting. Subset size:', len(sampled_xy))
         
     df_target_num_sub = pd.read_csv('results/proposed_tags_to_download_20230422_resolution_predicted_filtered.csv')
     targeted_tag_dict = dict()
