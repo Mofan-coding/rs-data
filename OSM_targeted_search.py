@@ -26,7 +26,7 @@ total_partitions = 4
 part = '_7'
 part_id = int(part.strip('_')) - 4
 load_old_ckpt = True
-start_i = 0
+start_i = 3401
 print(part, part_id, start_i)
 
 earliest_year = 2014 # earliest year of images to consider
@@ -421,8 +421,8 @@ if __name__ == "__main__":
         if (k, v) in ckpt:
             status_dict[(k, v)] = status_dict[(k, v)] - len(ckpt[(k, v)])
             
-#     api = overpy.Overpass()
-    api = overpy.Overpass(url='https://maps.mail.ru/osm/tools/overpass/api/interpreter')
+    api = overpy.Overpass()
+#     api = overpy.Overpass(url='https://maps.mail.ru/osm/tools/overpass/api/interpreter')
     error_set = set()
     
 #     tags_to_explore = [tag for tag in ckpt if status_dict[tag] > 0 and targeted_tag_dict[tag][0] >= count_cutoff]

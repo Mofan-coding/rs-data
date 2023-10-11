@@ -22,18 +22,18 @@ from overpy.exception import OverpassRuntimeError
 
 from utils import *
 
-start_i = 0
+start_i = 18501
 total_segments = 8
-part = '_4'
-remainder = 3
+part = '_3'
+remainder = 2
 assert (int(part.strip('_')) - 1) % total_segments == remainder
-skipped_indices = set([])
+skipped_indices = set()
 subset_start, subset_end = 0, 160000 # not inclusive
 grid_points_file_path = 'results/sampling/grid_points_involved_in_targeted_search_20230731_full.pickle'
 final_result_save_path = '/home/ubuntu/projects/data/wild/checkpoint/exhaustive_search_20230731' # save ckpt & corpus
 load_old_ckpt = True
 intermediate_result_save_path = None # if specified, save pre-fitering results (which are very big)
-print(part, subset_start, subset_end, total_segments, part, remainder)
+print(part, subset_start, subset_end, total_segments, part, remainder, start_i)
 
 earliest_year = 2014 # earliest year of images to consider
 lat_ori, lon_ori = 90, -180

@@ -20,20 +20,33 @@ from shapely.errors import TopologicalError
 from utils import *
 import rasterio
 
-img_dir = '/home/ubuntu/projects/data/wild/dataset/images_val_2'
-meta_dir = '/home/ubuntu/projects/data/wild/dataset/meta_val_2'
-save_path = '/home/ubuntu/projects/data/wild/dataset/surrounding_info_for_meta_val_2.pickle'
+img_dir = '/home/ubuntu/projects/data/wild/dataset/images5'
+meta_dir = '/home/ubuntu/projects/data/wild/dataset/meta5'
+save_path = '/home/ubuntu/projects/data/wild/dataset/surrounding_info_for_meta5.pickle'
 corpus_path_list = [
     '/home/ubuntu/projects/data/wild/checkpoint/exhaustive_search_20230417/corpus.pickle',
     '/home/ubuntu/projects/data/wild/checkpoint/exhaustive_search_20230505/corpus.pickle',
-    '/home/ubuntu/projects/data/wild/checkpoint/exhaustive_search_20230524/corpus.pickle',
-    '/home/ubuntu/projects/data/wild/checkpoint/targeted_and_exhaustive_search_20230527_for_val/corpus.pickle',
-    '/home/ubuntu/projects/data/wild/checkpoint/exhaustive_search_20230513/corpus_0.pickle',
-    '/home/ubuntu/projects/data/wild/checkpoint/exhaustive_search_20230513/corpus_1.pickle',
-    '/home/ubuntu/projects/data/wild/checkpoint/exhaustive_search_20230513/corpus_2.pickle',
-    '/home/ubuntu/projects/data/wild/checkpoint/exhaustive_search_20230513/corpus_3.pickle',
-    '/home/ubuntu/projects/data/wild/checkpoint/exhaustive_search_20230513/corpus_4.pickle',
 ]
+for i in range(0, 5):
+    corpus_path_list.append(
+        '/home/ubuntu/projects/data/wild/checkpoint/exhaustive_search_20230513/corpus_' + str(i) + '.pickle',
+    )
+for i in range(1, 4):
+    corpus_path_list.append(
+        '/home/ubuntu/projects/data/wild/checkpoint/exhaustive_search_20230729/corpus_' + str(i) + '.pickle',
+    )
+for i in range(1, 5):
+    corpus_path_list.append(
+        '/home/ubuntu/projects/data/wild/checkpoint/exhaustive_search_20230730/corpus_' + str(i) + '.pickle',
+    )
+for i in range(0, 9):
+    corpus_path_list.append(
+        '/home/ubuntu/projects/data/wild/checkpoint/exhaustive_search_20230731/corpus_' + str(i) + '.pickle',
+    )
+
+print("Number of corpus:", len(corpus_path_list))
+for corpus_path in corpus_path_list:
+    assert exists(corpus_path)
 
 load_old_results = True
 min_frac_of_image = 0.01

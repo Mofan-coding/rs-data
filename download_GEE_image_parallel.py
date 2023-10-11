@@ -25,14 +25,17 @@ ee.Initialize()
 print('Google Earth Engine initialized.')
 
 #################### configurations ####################
-num_workers = 30
-download_task_fpath = '/home/ubuntu/projects/data/wild/checkpoint/task_files/downloading_task_20230528.pickle'
-img_save_dir = '/home/ubuntu/projects/data/wild/dataset/images_val_2'
-meta_save_dir = '/home/ubuntu/projects/data/wild/dataset/meta_val_2'
+num_workers = 40
+download_task_fpath = '/home/ubuntu/projects/data/wild/checkpoint/task_files/downloading_task_20230802/downloading_task_20230802_p1.pickle'
+img_save_dir = '/home/ubuntu/projects/data/wild/dataset/images4'
+meta_save_dir = '/home/ubuntu/projects/data/wild/dataset/meta4'
 random_bbox_prob = 0.8 # use random bbox with a probability random_bbox_prob.
 random_bbox_prob_lowres = 0.55 # specific prob for low-res sources (Sentinel, Landsat)
 img_format = '.jpg' # dot must be included!
 assert img_format[0] == '.'
+print(download_task_fpath)
+print(img_save_dir)
+print(meta_save_dir)
 
 random_bbox_generator = RandomBBoxGenerator(
     mean_side_length=224,

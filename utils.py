@@ -5,9 +5,13 @@ import pandas as pd
 import numpy as np
 from tqdm import tqdm
 from os.path import join, exists
-import overpy
-import ee
 import signal
+import overpy
+try:
+    import ee
+except:
+    print("Warning: fail to load 'ee'. Package 'ee' is not installed!")
+
 
 
 def timeout(seconds, error_message='Function call timed out'):
