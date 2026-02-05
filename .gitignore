@@ -1,0 +1,41 @@
+# ---------------------------
+# Ignore ALL data / imagery / shapefile / tmp
+# ---------------------------
+
+# vector shapefiles
+*.shp
+*.shx
+*.dbf
+*.cpg
+*.prj
+
+# raster or image output
+*.jpg
+*.jpeg
+*.png
+*.tif
+*.tiff
+*.zip
+*.npz
+*.npy
+
+# large/auto-generated directories
+EarthEngine_image_availability_maps/
+data/
+outputs/
+output/
+cache/
+tmp/
+logs/
+
+# jupyter garbage
+.ipynb_checkpoints/
+
+# python cache
+__pycache__/
+*.pyc
+
+# env
+.venv/
+.env
+

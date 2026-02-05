@@ -3,6 +3,7 @@ import io
 import random
 import requests
 import time
+import ee
 from datetime import datetime
 from dateutil import parser
 from scipy.stats import truncnorm
